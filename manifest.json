@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "jira-board-to-zoho-json",
+  "version": "1.0",
+  "description": "Export Jira board cards to Zoho-style JSON",
+  "permissions": ["activeTab", "downloads", "storage"],
+  "host_permissions": [
+    "https://invocarecompass.atlassian.net/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
