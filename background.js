@@ -1,3 +1,10 @@
+const EXCLUDED_STATUSES = new Set([
+  "resolved",
+  "closed",
+  "done"
+]);
+
+
 /* =========================
    Message Listener
 ========================= */
@@ -133,6 +140,14 @@ function extractRows(scope) {
   const rows = [];
 
   columns.forEach(column => {
+
+    const statusName = (column.name || "").toLowerCase();
+
+    // ❌ Skip Resolved / Closed / Done
+    if (EXCLUDED_STATUSES.has(statusName)) {
+      return;
+    }
+
     (column.cards || []).forEach(card => {
       const issue = card.issue || {};
       const parent = parentMap[card.parentId];
@@ -175,40 +190,21 @@ function exportToJson(rows) {
     "ItemId": row["Issue Key"] || "",
     "Item Name": row["Summary"] || "",
     "Description": "",
-    "Project": "Sample Project",
     "Sprint": row["Sprint Name"] || "",
     "Assignee": row["Assignee"] || "",
-    "Created by": row["Assignee"] || "",
-    "Status": row["Status"] || "",
-    "Priority": row["Priority"] || "",
-    "Created On": "",
+    "Status": "To Do",
     "Estimation Points": row["Story Points"] ?? "",
-    "Start Date": row["Sprint Start"] || "",
-    "End Date": row["Sprint End"] || "",
-    "Duration": "",
-    "Completed On": row["Done"] ? new Date().toISOString() : "",
-    "Epic": row["Epic Summary"] || "",
-    "Tags": "",
-    "Release": "",
-    "Item Type": row["Issue Type"] || "",
-    "ParentId": row["Epic Key"] || "",
-    "Sprint Type": row["Done"]
-      ? "Completed"
-      : row["Sprint Name"]
-      ? "Active"
-      : "Backlog",
-    "Comment": ""
+    "Item Type": row["Issue Type"] || "Task",
+    "ParentId": row["Epic Key"] || ""
   }));
 
-  // ✅ Convert JSON → Base64 (MV3 compatible)
   const jsonString = JSON.stringify(jsonData, null, 2);
   const base64 = btoa(unescape(encodeURIComponent(jsonString)));
 
-  const dataUrl = `data:application/json;base64,${base64}`;
-
   chrome.downloads.download({
-    url: dataUrl,
-    filename: "jira-board-to-zoho-json.json",
+    url: `data:application/json;base64,${base64}`,
+    filename: "jira-to-zoho-simple.json",
     saveAs: true
   });
 }
+
